@@ -1,0 +1,42 @@
+# Jangan ikutkan apa pun yang tidak perlu ada di dalam image produksi.
+# Ini juga mencegah kredensial lokal ikut ter-bundle.
+
+# Rahasia & konfigurasi lokal
+.env
+.env.*
+!.env.production.example
+
+# Dependensi yang dipasang ulang di dalam image
+/vendor
+/node_modules
+
+# Hasil build lokal — dibangun ulang di tahap 1 Dockerfile
+/public/build
+/public/storage
+/public/hot
+
+# Berkas pengembangan & editor
+.git
+.gitignore
+.github
+.vscode
+.idea
+*.md
+!README.md
+phpunit.xml
+tests
+.editorconfig
+.prettierrc
+
+# Isi runtime
+/storage/logs/*
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/app/public/*
+/bootstrap/cache/*.php
+
+# Berkas OS
+.DS_Store
+Thumbs.db
+*.log

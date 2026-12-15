@@ -17,6 +17,17 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
         ]);
+
+        // Di produksi aplikasi berjalan di belakang load balancer platform
+        // (Railway/Render). Tanpa ini Laravel mengira koneksinya HTTP biasa,
+        // sehingga URL yang di-generate memakai http:// dan cookie aman
+        // tidak ikut terkirim.
+        //
+        // Catatan: jangan pakai app()->environment() di sini — container
+        // belum siap saat closure ini dijalankan.
+        if (($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: 'production') === 'production') {
+            $middleware->trustProxies(at: '*');
+        }
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Pengguna yang belum login diarahkan ke halaman login.

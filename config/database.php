@@ -46,7 +46,10 @@ return [
 
         'mysql' => [
             'driver' => 'mysql',
-            'url' => env('DB_URL'),
+            // Platform hosting sering menyuntikkan seluruh kredensial dalam
+            // satu URL: Railway memakai MYSQL_URL, Render memakai DATABASE_URL.
+            // DB_URL tetap diutamakan kalau diisi manual.
+            'url' => env('DB_URL') ?: env('MYSQL_URL') ?: env('DATABASE_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
             'database' => env('DB_DATABASE', 'laravel'),

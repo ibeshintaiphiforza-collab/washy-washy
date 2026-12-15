@@ -1,0 +1,82 @@
+# Konfigurasi Render (Blueprint) — Washy Washy
+#
+# Cara pakai: di Render, pilih "New > Blueprint", hubungkan repo ini.
+# Render membaca berkas ini, membuat web service + MySQL, dan
+# menyambungkan DATABASE_URL otomatis ke web service.
+#
+# Catatan: Render hanya menyediakan MySQL versi berbayar pada beberapa
+# wilayah. Kalau paket gratis yang dipakai, gunakan Railway (railway.json)
+# atau isi DB_* secara manual dari penyedia MySQL lain.
+
+databases:
+  - name: washy-washy-db
+    databaseName: washy_washy
+    user: washy
+    plan: free
+    region: singapore
+
+services:
+  - type: web
+    name: washy-washy
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    region: singapore
+    plan: free
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: "Washy Washy"
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_LOCALE
+        value: id
+      - key: APP_FALLBACK_LOCALE
+        value: en
+      - key: APP_TIMEZONE
+        value: Asia/Jakarta
+      # APP_KEY dibuat sekali oleh Render dan disimpan, supaya sesi
+      # serta data terenkripsi tidak rusak saat redeploy.
+      - key: APP_KEY
+        generateValue: true
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: FILESYSTEM_DISK
+        value: public
+      # Isi data contoh (pelanggan, layanan, 34 order) saat pertama deploy.
+      # Ubah ke "false" kalau aplikasi akan dipakai untuk data nyata.
+      - key: SEED_DATABASE
+        value: "true"
+      # Kredensial database disuntikkan otomatis dari resource di atas.
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST
+        fromDatabase:
+          name: washy-washy-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: washy-washy-db
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: washy-washy-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: washy-washy-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: washy-washy-db
+          property: password
