@@ -1,0 +1,77 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-bg text-slate-700 antialiased;
+    }
+
+    /* Angka nominal rupiah selalu rata kolom. */
+    .tabular-nums {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@layer components {
+    /* Label kecil di atas tabel / form. */
+    .label-tabel {
+        @apply text-xs font-semibold uppercase tracking-wide text-slate-500;
+    }
+}
+
+/* ============================================================
+   Cetak — nota thermal 80mm & laporan.
+   Semua elemen UI (sidebar, topbar, tombol) disembunyikan.
+   ============================================================ */
+@media print {
+    .no-print,
+    nav,
+    aside,
+    header.app-topbar,
+    .app-sidebar,
+    .app-overlay {
+        display: none !important;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    .print-area {
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: 0 !important;
+    }
+
+    /* Nota thermal: lebar 80mm, font monospace kecil. */
+    .struk {
+        width: 80mm !important;
+        max-width: 80mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-family: 'Courier New', ui-monospace, monospace !important;
+        font-size: 11px !important;
+        line-height: 1.45 !important;
+        color: #000 !important;
+    }
+
+    .struk-tabel {
+        width: 100% !important;
+        border-collapse: collapse !important;
+    }
+
+    @page {
+        margin: 4mm;
+    }
+}
