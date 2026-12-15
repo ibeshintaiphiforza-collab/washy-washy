@@ -23,21 +23,48 @@ echo "[entrypoint] Menyiapkan aplikasi pada port ${PORT}…"
 sed -i "s/listen 8080;/listen ${PORT};/" /etc/nginx/nginx.conf
 
 # --- 2. Tunggu database ----------------------------------------------------
-# DB_HOST/DB_PORT opsional; kalau tidak diisi, lewati penungguan.
-if [ -n "${DB_HOST:-}" ] && [ -n "${DB_PORT:-}" ]; then
-    echo "[entrypoint] Menunggu database di ${DB_HOST}:${DB_PORT}…"
-    percobaan=0
-    sampai=60
-    until php -r "exit(@fsockopen(getenv('DB_HOST'), (int) getenv('DB_PORT')) ? 0 : 1);" 2>/dev/null; do
-        percobaan=$((percobaan + 1))
-        if [ "$percobaan" -ge "$sampai" ]; then
-            echo "[entrypoint] Database tidak merespons setelah ${sampai} percobaan — lanjut saja, migrasi akan melaporkan kesalahannya."
-            break
+# Host bisa datang dari DB_HOST langsung, atau tersembunyi di dalam URL
+# (MYSQL_URL / DATABASE_URL / DB_URL) — persis cara Railway menyuntikkannya.
+# Kalau keduanya kosong, hentikan container dengan pesan jelas: melanjutkan
+# hanya menghasilkan crash-loop migrasi yang membingungkan di log.
+DB_TARGET_HOST="${DB_HOST:-}"
+DB_TARGET_PORT="${DB_PORT:-3306}"
+
+if [ -z "$DB_TARGET_HOST" ]; then
+    DB_TARGET_URL="${DB_URL:-${MYSQL_URL:-${DATABASE_URL:-}}}"
+    if [ -n "$DB_TARGET_URL" ]; then
+        # Sisakan host[:port] saja, lalu buang kredensial dari skema URL.
+        DB_TARGET_AUTHLESS=$(printf '%s' "$DB_TARGET_URL" | sed -E 's#^[a-zA-Z0-9+.-]+://##; s#^[^@/]*@##; s#[/?].*$##')
+        DB_TARGET_HOST=$(printf '%s' "$DB_TARGET_AUTHLESS" | sed -E 's#^\[([^]]*)\].*$#\1#; s#^([^:]*):[0-9]+$#\1#')
+        DB_TARGET_PORT_URL=$(printf '%s' "$DB_TARGET_AUTHLESS" | sed -nE 's#^\[[^]]*\]:([0-9]+)$#\1#p; s#^[^:]*:([0-9]+)$#\1#p')
+        if [ -n "$DB_TARGET_PORT_URL" ]; then
+            DB_TARGET_PORT="$DB_TARGET_PORT_URL"
         fi
-        sleep 2
-    done
-    echo "[entrypoint] Database siap."
+    fi
 fi
+
+if [ -z "$DB_TARGET_HOST" ]; then
+    echo "[entrypoint] FATAL: host database tidak diketahui."
+    echo "[entrypoint] Isi salah satu: MYSQL_URL (referensi ke service MySQL"
+    echo "[entrypoint] Railway), DATABASE_URL, DB_URL, atau DB_HOST + DB_PORT."
+    echo "[entrypoint] Container dihentikan supaya tidak crash-loop tanpa henti."
+    exit 1
+fi
+
+echo "[entrypoint] Menunggu database di ${DB_TARGET_HOST}:${DB_TARGET_PORT}…"
+percobaan=0
+sampai=60
+until DB_WAIT_HOST="$DB_TARGET_HOST" DB_WAIT_PORT="$DB_TARGET_PORT" \
+    php -r 'exit(@fsockopen(getenv("DB_WAIT_HOST"), (int) getenv("DB_WAIT_PORT"), $n, $s, 2) ? 0 : 1);' 2>/dev/null; do
+    percobaan=$((percobaan + 1))
+    if [ "$percobaan" -ge "$sampai" ]; then
+        echo "[entrypoint] FATAL: database di ${DB_TARGET_HOST}:${DB_TARGET_PORT} tidak merespons setelah $((sampai * 2)) detik."
+        echo "[entrypoint] Periksa bahwa service MySQL sudah dibuat dan variabelnya terpasang di service web ini."
+        exit 1
+    fi
+    sleep 2
+done
+echo "[entrypoint] Database siap."
 
 # --- 3. APP_KEY ------------------------------------------------------------
 if [ -z "${APP_KEY:-}" ]; then

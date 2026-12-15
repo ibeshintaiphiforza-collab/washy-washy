@@ -64,6 +64,16 @@ lalu pilih service MySQL dan tambahkan variabel berikut:
 |---|---|
 | `MYSQL_URL` | `${{MySQL.MYSQL_URL}}` |
 
+Nama di dalam `${{...}}` **harus persis sama** dengan nama service MySQL di
+proyek Railway Anda. Kalau service-nya Anda beri nama lain (mis. `washy-washy-db`,
+`mysql`, `MySQL-1`), sesuaikan: `${{nama-service-anda.MYSQL_URL}}`.
+
+> **Hapus dulu variabel `DB_HOST` kalau ada.** Kalau `DB_HOST` masih terpasang
+> dan menunjuk service yang tidak eksis, nilainya menjadi kosong dan menimpa
+> kredensial dari `MYSQL_URL` — aplikasi lalu gagal dengan
+> `SQLSTATE[HY000] [2002] No such file or directory (Host: )`.
+> Biarkan **hanya** `MYSQL_URL` yang mengurus database.
+
 `config/database.php` sudah membaca `MYSQL_URL` secara otomatis, jadi kredensial
 database tidak perlu diisi satu per satu.
 
@@ -201,10 +211,39 @@ Buka <http://localhost:8080>.
 Buka tab **Deployments → View Logs**. Penyebab tersering:
 `APP_KEY` kosong, atau `MYSQL_URL` belum direferensikan (langkah 2.3).
 
+**"SQLSTATE[HY000] [2002] No such file or directory" dengan `Host:` kosong**
+
+Ini penyebab kegagalan yang paling sering, dan gejalanya khas: log
+menampilkan `Connection: mysql, Host: , Port: 3306` — host-nya benar-benar
+kosong. Artinya aplikasi sama sekali tidak menerima kredensial database.
+
+Penyebabnya: variabel `DB_HOST` (atau `DB_URL`/`MYSQL_URL`) **ada** tetapi
+isinya kosong, karena referensinya menunjuk service yang tidak eksis —
+misalnya `${{washy-washy-db.DB_URL}}` padahal service database Anda bernama
+lain. Laravel memperlakukan "variabel ada" sebagai "sudah diisi", sehingga
+nilai kosong menimpa default.
+
+Perbaikan:
+
+1. Buka service web → **Variables**. **Hapus** variabel `DB_HOST`, `DB_PORT`,
+   `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` kalau ada.
+2. Tambahkan satu variabel: `MYSQL_URL` = `${{NAMA_SERVICE_MYSQL_ANDA.MYSQL_URL}}`.
+   Nama service harus persis sama dengan yang terlihat di kanvas proyek.
+3. Pastikan nama service MySQL tidak mengandung spasi atau tanda hubung yang
+   salah ketik.
+4. Redeploy.
+
+Cara cepat memastikan: di tab **Variables** service web, nilai `MYSQL_URL`
+harus tampil sebagai URL lengkap `mysql://...`, bukan kosong atau
+`${{...}}` mentah.
+
 **"SQLSTATE[HY000] [2002] Connection refused"**
-Container aplikasi berjalan sebelum MySQL siap. Entrypoint sudah menunggu
-sampai 120 detik; kalau masih gagal, periksa bahwa variabel `MYSQL_URL`
-benar-benar terpasang di service web (bukan hanya di service MySQL).
+
+Container aplikasi berjalan sebelum MySQL siap, atau host-nya salah. Entrypoint
+sudah menunggu sampai 120 detik dan akan **menghentikan container dengan pesan
+jelas** kalau host tidak diketahui — jadi kalau Anda melihat pesan
+`[entrypoint] FATAL: host database tidak diketahui`, itu memang perintah untuk
+memperbaiki variabel seperti di atas, bukan masalah jaringan.
 
 **Gambar/logo tidak muncul**
 Jalankan dari tab **Shell**:

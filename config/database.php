@@ -3,6 +3,33 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+/**
+ * Ambil variabel lingkungan pertama yang benar-benar berisi.
+ *
+ * env() bawaan Laravel hanya memakai nilai default kalau variabelnya TIDAK
+ * ADA. Kalau variabelnya ada tetapi isinya kosong — persis yang terjadi ketika
+ * referensi Railway menunjuk service yang tidak eksis, atau saat variabel
+ * dideklarasikan tanpa nilai — env() mengembalikan string kosong dan default
+ * ikut tertimpa. Akibatnya host database menjadi kosong dan PDO gagal dengan
+ * "No such file or directory". Helper ini menganggap string kosong sebagai
+ * "belum diisi", sehingga default tetap terpakai.
+ */
+$envTerisi = static function (array $kandidat, $default = null) {
+    foreach ($kandidat as $nama) {
+        $nilai = env($nama);
+
+        if (is_string($nilai)) {
+            $nilai = trim($nilai);
+        }
+
+        if ($nilai !== null && $nilai !== '') {
+            return $nilai;
+        }
+    }
+
+    return $default;
+};
+
 return [
 
     /*
@@ -49,15 +76,19 @@ return [
             // Platform hosting sering menyuntikkan seluruh kredensial dalam
             // satu URL: Railway memakai MYSQL_URL, Render memakai DATABASE_URL.
             // DB_URL tetap diutamakan kalau diisi manual.
-            'url' => env('DB_URL') ?: env('MYSQL_URL') ?: env('DATABASE_URL'),
-            'host' => env('DB_HOST', '127.0.0.1'),
-            'port' => env('DB_PORT', '3306'),
-            'database' => env('DB_DATABASE', 'laravel'),
-            'username' => env('DB_USERNAME', 'root'),
-            'password' => env('DB_PASSWORD', ''),
-            'unix_socket' => env('DB_SOCKET', ''),
-            'charset' => env('DB_CHARSET', 'utf8mb4'),
-            'collation' => env('DB_COLLATION', 'utf8mb4_unicode_ci'),
+            //
+            // Semuanya lewat $envTerisi supaya variabel yang ADA TAPI KOSONG
+            // tidak menimpa nilai berikutnya — inilah yang membuat host
+            // database menjadi kosong pada deploy Railway sebelumnya.
+            'url' => $envTerisi(['DB_URL', 'MYSQL_URL', 'DATABASE_URL']),
+            'host' => $envTerisi(['DB_HOST'], '127.0.0.1'),
+            'port' => $envTerisi(['DB_PORT'], '3306'),
+            'database' => $envTerisi(['DB_DATABASE'], 'laravel'),
+            'username' => $envTerisi(['DB_USERNAME'], 'root'),
+            'password' => $envTerisi(['DB_PASSWORD'], ''),
+            'unix_socket' => $envTerisi(['DB_SOCKET'], ''),
+            'charset' => $envTerisi(['DB_CHARSET'], 'utf8mb4'),
+            'collation' => $envTerisi(['DB_COLLATION'], 'utf8mb4_unicode_ci'),
             'prefix' => '',
             'prefix_indexes' => true,
             'strict' => true,
