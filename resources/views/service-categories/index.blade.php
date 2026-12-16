@@ -273,189 +273,189 @@
             </div>
         @endif
     </x-card>
-</div>
 
-@can('services.manage')
-    {{-- ==================== MODAL TAMBAH ==================== --}}
-    <div
-        x-show="modalTambah"
-        x-cloak
-        class="fixed inset-0 z-50 overflow-y-auto"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-tambah-kategori-title"
-        x-on:keydown.escape.window="modalTambah = false"
-    >
-        <div x-show="modalTambah" x-transition.opacity x-on:click="modalTambah = false" class="fixed inset-0 bg-navy/40 backdrop-blur-sm"></div>
+    @can('services.manage')
+        {{-- ==================== MODAL TAMBAH ==================== --}}
+        <div
+            x-show="modalTambah"
+            x-cloak
+            class="fixed inset-0 z-50 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-tambah-kategori-title"
+            x-on:keydown.escape.window="modalTambah = false"
+        >
+            <div x-show="modalTambah" x-transition.opacity x-on:click="modalTambah = false" class="fixed inset-0 bg-navy/40 backdrop-blur-sm"></div>
 
-        <div class="flex min-h-full items-end justify-center p-4 sm:items-center">
-            <div x-show="modalTambah" x-transition class="relative w-full max-w-lg rounded-xl bg-surface shadow-md">
-                <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
-                    <div>
-                        <h3 id="modal-tambah-kategori-title" class="text-base font-semibold text-navy">Kategori Baru</h3>
-                        <p class="mt-0.5 text-xs text-slate-500">Slug dibuat otomatis dari nama kategori.</p>
-                    </div>
-
-                    <button type="button" x-on:click="modalTambah = false" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-navy" aria-label="Tutup">
-                        <x-icon name="x-mark" class="h-5 w-5" />
-                    </button>
-                </div>
-
-                <form method="POST" action="{{ route('service-categories.store') }}" class="space-y-4 px-5 py-4">
-                    @csrf
-
-                    <x-input name="name" label="Nama Kategori" placeholder="Contoh: Cuci Kering" required />
-
-                    <x-input name="icon" label="Ikon" placeholder="Contoh: tag" hint="Opsional. Nama ikon dari koleksi Heroicons." />
-
-                    <label class="flex cursor-pointer items-start gap-3">
-                        <input type="checkbox" name="is_active" value="1" checked class="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal focus:ring-teal/30">
-                        <span>
-                            <span class="block text-sm font-medium text-navy">Kategori Aktif</span>
-                            <span class="mt-0.5 block text-xs text-slate-500">Kategori nonaktif disembunyikan dari kasir.</span>
-                        </span>
-                    </label>
-
-                    <div class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 pt-4">
-                        <x-btn type="button" variant="ghost" x-on:click="modalTambah = false">Batal</x-btn>
-                        <x-btn type="submit" variant="primary" icon="check-circle">Simpan Kategori</x-btn>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    {{-- ==================== MODAL UBAH ==================== --}}
-    <div
-        x-show="modalUbah"
-        x-cloak
-        class="fixed inset-0 z-50 overflow-y-auto"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-ubah-kategori-title"
-        x-on:keydown.escape.window="modalUbah = false"
-    >
-        <div x-show="modalUbah" x-transition.opacity x-on:click="modalUbah = false" class="fixed inset-0 bg-navy/40 backdrop-blur-sm"></div>
-
-        <div class="flex min-h-full items-end justify-center p-4 sm:items-center">
-            <div x-show="modalUbah" x-transition class="relative w-full max-w-lg rounded-xl bg-surface shadow-md">
-                <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
-                    <div>
-                        <h3 id="modal-ubah-kategori-title" class="text-base font-semibold text-navy">Ubah Kategori</h3>
-                        <p class="mt-0.5 text-xs text-slate-500" x-text="form.nama"></p>
-                    </div>
-
-                    <button type="button" x-on:click="modalUbah = false" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-navy" aria-label="Tutup">
-                        <x-icon name="x-mark" class="h-5 w-5" />
-                    </button>
-                </div>
-
-                <form method="POST" x-bind:action="'{{ url('kategori') }}/' + form.id" class="space-y-4 px-5 py-4">
-                    @csrf
-                    @method('PUT')
-
-                    <div>
-                        <label for="ubah-name" class="mb-1.5 block text-sm font-medium text-navy">
-                            Nama Kategori <span class="text-rose-500">*</span>
-                        </label>
-                        <input
-                            type="text"
-                            name="name"
-                            id="ubah-name"
-                            x-model="form.name"
-                            required
-                            class="block w-full rounded-lg border border-slate-300 text-sm text-navy shadow-sm transition-colors duration-150 focus:border-teal focus:ring-2 focus:ring-teal/20 focus:ring-offset-0"
-                        >
-                        @error('name')
-                            <p class="mt-1.5 flex items-start gap-1 text-xs text-rose-600">
-                                <x-icon name="exclamation-circle" class="mt-px h-3.5 w-3.5 flex-shrink-0" />
-                                <span>{{ $message }}</span>
-                            </p>
-                        @enderror
-                    </div>
-
-                    <div>
-                        <label for="ubah-icon" class="mb-1.5 block text-sm font-medium text-navy">Ikon</label>
-                        <input
-                            type="text"
-                            name="icon"
-                            id="ubah-icon"
-                            x-model="form.icon"
-                            placeholder="Contoh: tag"
-                            class="block w-full rounded-lg border border-slate-300 text-sm text-navy shadow-sm transition-colors duration-150 focus:border-teal focus:ring-2 focus:ring-teal/20 focus:ring-offset-0"
-                        >
-                        <p class="mt-1.5 text-xs text-slate-500">Opsional. Nama ikon dari koleksi Heroicons.</p>
-                    </div>
-
-                    <label class="flex cursor-pointer items-start gap-3">
-                        <input type="checkbox" name="is_active" value="1" x-model="form.is_active" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal focus:ring-teal/30">
-                        <span>
-                            <span class="block text-sm font-medium text-navy">Kategori Aktif</span>
-                            <span class="mt-0.5 block text-xs text-slate-500">Kategori nonaktif disembunyikan dari kasir.</span>
-                        </span>
-                    </label>
-
-                    <div class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 pt-4">
-                        <x-btn type="button" variant="ghost" x-on:click="modalUbah = false">Batal</x-btn>
-                        <x-btn type="submit" variant="primary" icon="check-circle">Simpan Perubahan</x-btn>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    {{-- ==================== MODAL HAPUS ==================== --}}
-    <div
-        x-show="modalHapus"
-        x-cloak
-        class="fixed inset-0 z-50 overflow-y-auto"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="modal-hapus-kategori-title"
-        x-on:keydown.escape.window="modalHapus = false"
-    >
-        <div x-show="modalHapus" x-transition.opacity x-on:click="modalHapus = false" class="fixed inset-0 bg-navy/40 backdrop-blur-sm"></div>
-
-        <div class="flex min-h-full items-end justify-center p-4 sm:items-center">
-            <div x-show="modalHapus" x-transition class="relative w-full max-w-lg rounded-xl bg-surface shadow-md">
-                <div class="border-b border-slate-200 px-5 py-4">
-                    <h3 id="modal-hapus-kategori-title" class="text-base font-semibold text-navy">Hapus Kategori</h3>
-                </div>
-
-                <div class="space-y-3 px-5 py-4">
-                    <p class="text-sm text-slate-600">
-                        Kategori <span class="font-medium text-navy" x-text="form.nama"></span> akan dihapus.
-                    </p>
-
-                    <template x-if="form.jumlah > 0">
-                        <div class="rounded-lg border border-rose-200 bg-rose-50 p-3.5">
-                            <p class="flex items-start gap-2 text-sm text-rose-800">
-                                <x-icon name="exclamation-triangle" class="mt-0.5 h-4 w-4 flex-shrink-0" />
-                                <span>
-                                    <span class="font-semibold" x-text="form.jumlah"></span> layanan di dalam kategori ini
-                                    <span class="font-semibold">ikut terhapus</span>.
-                                    Riwayat order lama tetap aman karena item order menyimpan nama dan harga saat transaksi.
-                                </span>
-                            </p>
+            <div class="flex min-h-full items-end justify-center p-4 sm:items-center">
+                <div x-show="modalTambah" x-transition class="relative w-full max-w-lg rounded-xl bg-surface shadow-md">
+                    <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
+                        <div>
+                            <h3 id="modal-tambah-kategori-title" class="text-base font-semibold text-navy">Kategori Baru</h3>
+                            <p class="mt-0.5 text-xs text-slate-500">Slug dibuat otomatis dari nama kategori.</p>
                         </div>
-                    </template>
 
-                    <template x-if="form.jumlah === 0">
-                        <p class="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-600">
-                            Kategori ini tidak punya layanan, jadi aman untuk dihapus.
-                        </p>
-                    </template>
+                        <button type="button" x-on:click="modalTambah = false" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-navy" aria-label="Tutup">
+                            <x-icon name="x-mark" class="h-5 w-5" />
+                        </button>
+                    </div>
 
-                    <form method="POST" x-bind:action="'{{ url('kategori') }}/' + form.id" class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 pt-4">
+                    <form method="POST" action="{{ route('service-categories.store') }}" class="space-y-4 px-5 py-4">
                         @csrf
-                        @method('DELETE')
 
-                        <x-btn type="button" variant="ghost" x-on:click="modalHapus = false">Batal</x-btn>
-                        <x-btn type="submit" variant="danger" icon="trash">Hapus Kategori</x-btn>
+                        <x-input name="name" label="Nama Kategori" placeholder="Contoh: Cuci Kering" required />
+
+                        <x-input name="icon" label="Ikon" placeholder="Contoh: tag" hint="Opsional. Nama ikon dari koleksi Heroicons." />
+
+                        <label class="flex cursor-pointer items-start gap-3">
+                            <input type="checkbox" name="is_active" value="1" checked class="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal focus:ring-teal/30">
+                            <span>
+                                <span class="block text-sm font-medium text-navy">Kategori Aktif</span>
+                                <span class="mt-0.5 block text-xs text-slate-500">Kategori nonaktif disembunyikan dari kasir.</span>
+                            </span>
+                        </label>
+
+                        <div class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 pt-4">
+                            <x-btn type="button" variant="ghost" x-on:click="modalTambah = false">Batal</x-btn>
+                            <x-btn type="submit" variant="primary" icon="check-circle">Simpan Kategori</x-btn>
+                        </div>
                     </form>
                 </div>
             </div>
         </div>
-    </div>
+
+        {{-- ==================== MODAL UBAH ==================== --}}
+        <div
+            x-show="modalUbah"
+            x-cloak
+            class="fixed inset-0 z-50 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-ubah-kategori-title"
+            x-on:keydown.escape.window="modalUbah = false"
+        >
+            <div x-show="modalUbah" x-transition.opacity x-on:click="modalUbah = false" class="fixed inset-0 bg-navy/40 backdrop-blur-sm"></div>
+
+            <div class="flex min-h-full items-end justify-center p-4 sm:items-center">
+                <div x-show="modalUbah" x-transition class="relative w-full max-w-lg rounded-xl bg-surface shadow-md">
+                    <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
+                        <div>
+                            <h3 id="modal-ubah-kategori-title" class="text-base font-semibold text-navy">Ubah Kategori</h3>
+                            <p class="mt-0.5 text-xs text-slate-500" x-text="form.nama"></p>
+                        </div>
+
+                        <button type="button" x-on:click="modalUbah = false" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-navy" aria-label="Tutup">
+                            <x-icon name="x-mark" class="h-5 w-5" />
+                        </button>
+                    </div>
+
+                    <form method="POST" x-bind:action="'{{ url('kategori') }}/' + form.id" class="space-y-4 px-5 py-4">
+                        @csrf
+                        @method('PUT')
+
+                        <div>
+                            <label for="ubah-name" class="mb-1.5 block text-sm font-medium text-navy">
+                                Nama Kategori <span class="text-rose-500">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                name="name"
+                                id="ubah-name"
+                                x-model="form.name"
+                                required
+                                class="block w-full rounded-lg border border-slate-300 text-sm text-navy shadow-sm transition-colors duration-150 focus:border-teal focus:ring-2 focus:ring-teal/20 focus:ring-offset-0"
+                            >
+                            @error('name')
+                                <p class="mt-1.5 flex items-start gap-1 text-xs text-rose-600">
+                                    <x-icon name="exclamation-circle" class="mt-px h-3.5 w-3.5 flex-shrink-0" />
+                                    <span>{{ $message }}</span>
+                                </p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="ubah-icon" class="mb-1.5 block text-sm font-medium text-navy">Ikon</label>
+                            <input
+                                type="text"
+                                name="icon"
+                                id="ubah-icon"
+                                x-model="form.icon"
+                                placeholder="Contoh: tag"
+                                class="block w-full rounded-lg border border-slate-300 text-sm text-navy shadow-sm transition-colors duration-150 focus:border-teal focus:ring-2 focus:ring-teal/20 focus:ring-offset-0"
+                            >
+                            <p class="mt-1.5 text-xs text-slate-500">Opsional. Nama ikon dari koleksi Heroicons.</p>
+                        </div>
+
+                        <label class="flex cursor-pointer items-start gap-3">
+                            <input type="checkbox" name="is_active" value="1" x-model="form.is_active" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-teal focus:ring-teal/30">
+                            <span>
+                                <span class="block text-sm font-medium text-navy">Kategori Aktif</span>
+                                <span class="mt-0.5 block text-xs text-slate-500">Kategori nonaktif disembunyikan dari kasir.</span>
+                            </span>
+                        </label>
+
+                        <div class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 pt-4">
+                            <x-btn type="button" variant="ghost" x-on:click="modalUbah = false">Batal</x-btn>
+                            <x-btn type="submit" variant="primary" icon="check-circle">Simpan Perubahan</x-btn>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {{-- ==================== MODAL HAPUS ==================== --}}
+        <div
+            x-show="modalHapus"
+            x-cloak
+            class="fixed inset-0 z-50 overflow-y-auto"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-hapus-kategori-title"
+            x-on:keydown.escape.window="modalHapus = false"
+        >
+            <div x-show="modalHapus" x-transition.opacity x-on:click="modalHapus = false" class="fixed inset-0 bg-navy/40 backdrop-blur-sm"></div>
+
+            <div class="flex min-h-full items-end justify-center p-4 sm:items-center">
+                <div x-show="modalHapus" x-transition class="relative w-full max-w-lg rounded-xl bg-surface shadow-md">
+                    <div class="border-b border-slate-200 px-5 py-4">
+                        <h3 id="modal-hapus-kategori-title" class="text-base font-semibold text-navy">Hapus Kategori</h3>
+                    </div>
+
+                    <div class="space-y-3 px-5 py-4">
+                        <p class="text-sm text-slate-600">
+                            Kategori <span class="font-medium text-navy" x-text="form.nama"></span> akan dihapus.
+                        </p>
+
+                        <template x-if="form.jumlah > 0">
+                            <div class="rounded-lg border border-rose-200 bg-rose-50 p-3.5">
+                                <p class="flex items-start gap-2 text-sm text-rose-800">
+                                    <x-icon name="exclamation-triangle" class="mt-0.5 h-4 w-4 flex-shrink-0" />
+                                    <span>
+                                        <span class="font-semibold" x-text="form.jumlah"></span> layanan di dalam kategori ini
+                                        <span class="font-semibold">ikut terhapus</span>.
+                                        Riwayat order lama tetap aman karena item order menyimpan nama dan harga saat transaksi.
+                                    </span>
+                                </p>
+                            </div>
+                        </template>
+
+                        <template x-if="form.jumlah === 0">
+                            <p class="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-600">
+                                Kategori ini tidak punya layanan, jadi aman untuk dihapus.
+                            </p>
+                        </template>
+
+                        <form method="POST" x-bind:action="'{{ url('kategori') }}/' + form.id" class="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 pt-4">
+                            @csrf
+                            @method('DELETE')
+
+                            <x-btn type="button" variant="ghost" x-on:click="modalHapus = false">Batal</x-btn>
+                            <x-btn type="submit" variant="danger" icon="trash">Hapus Kategori</x-btn>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+</div>
 @endcan
 @endsection
