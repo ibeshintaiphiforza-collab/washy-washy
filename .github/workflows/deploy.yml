@@ -1,0 +1,25 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.repository == 'ibeshintaiphiforza-collab/washy-washy'
+    steps:
+      - name: Trigger Railway deploy hook
+        if: ${{ secrets.RAILWAY_DEPLOY_HOOK != '' }}
+        run: |
+          curl --fail --silent --show-error \
+            --request POST \
+            "${{ secrets.RAILWAY_DEPLOY_HOOK }}"
+
+      - name: Trigger Render deploy hook
+        if: ${{ secrets.RENDER_DEPLOY_HOOK != '' }}
+        run: |
+          curl --fail --silent --show-error \
+            --request POST \
+            "${{ secrets.RENDER_DEPLOY_HOOK }}"
